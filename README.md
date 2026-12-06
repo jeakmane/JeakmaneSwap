@@ -42,6 +42,7 @@ pip install -r requirements.txt
 |---|---|
 | Приостановить | Временно выключить автозамену |
 | Режим | Обе стороны / только EN→RU / только RU→EN |
+| Язык / Language | Язык интерфейса меню — Русский / English |
 | Запускать с Windows | Автозапуск при входе в систему |
 | Выход | Закрыть программу |
 
@@ -84,6 +85,8 @@ pip install -r requirements.txt
 
 Double-click **`JeakmaneSwap.vbs`** — the app starts silently in the system
 tray. Enable autostart via the tray menu: **"Launch with Windows"**.
+The tray menu language can be switched between Russian and English
+(**"Language / Язык"** submenu); the choice is saved in `settings.json`.
 
 ### Limitations
 
