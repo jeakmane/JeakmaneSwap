@@ -83,7 +83,7 @@ pip install -r requirements.txt
 ```
 
 Double-click **`JeakmaneSwap.vbs`** — the app starts silently in the system
-tray. Enable autostart via the tray menu: **«Запускать с Windows»**.
+tray. Enable autostart via the tray menu: **"Launch with Windows"**.
 
 ### Limitations
 
