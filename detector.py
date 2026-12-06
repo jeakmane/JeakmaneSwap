@@ -16,6 +16,7 @@ import os
 from spellchecker import SpellChecker
 
 from layout import flip, is_latin, is_cyrillic, match_case
+from paths import app_dir
 
 _en = SpellChecker(language='en')
 _ru = SpellChecker(language='ru')
@@ -27,8 +28,7 @@ MODE_BOTH = 'both'
 MODE_EN_RU = 'en_ru'
 MODE_RU_EN = 'ru_en'
 
-IGNORE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           'ignore_words.txt')
+IGNORE_FILE = os.path.join(app_dir(), 'ignore_words.txt')
 _ignore_words = set()
 _ignore_mtime = 0.0
 

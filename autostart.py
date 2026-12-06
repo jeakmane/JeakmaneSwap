@@ -11,6 +11,9 @@ RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 
 
 def _command() -> str:
+    if getattr(sys, 'frozen', False):
+        # собранный exe — запускаем его самого
+        return f'"{sys.executable}"'
     pythonw = os.path.join(os.path.dirname(sys.executable), 'pythonw.exe')
     if not os.path.exists(pythonw):
         pythonw = sys.executable

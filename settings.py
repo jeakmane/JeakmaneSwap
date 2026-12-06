@@ -4,8 +4,9 @@
 import json
 import os
 
-SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             'settings.json')
+from paths import app_dir
+
+SETTINGS_FILE = os.path.join(app_dir(), 'settings.json')
 
 DEFAULTS = {
     'language': 'ru',

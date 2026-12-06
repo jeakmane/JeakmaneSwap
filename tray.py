@@ -15,9 +15,9 @@ import autostart
 import settings as app_settings
 from detector import MODE_BOTH, MODE_EN_RU, MODE_RU_EN
 from i18n import LANGUAGES, tr
+from paths import resource
 
-ICON_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                         'jeakmaneswap.ico')
+ICON_FILE = resource('jeakmaneswap.ico')
 
 
 def _load_icon() -> Image.Image:
