@@ -26,6 +26,15 @@
 
 ### Установка
 
+**Обычный способ (без Python):**
+скачайте **`JeakmaneSwap.exe`** из раздела
+[Releases](https://github.com/jeakmane/JeakmaneSwap/releases),
+положите в любую папку и запустите — ничего больше не нужно.
+Windows может показать предупреждение SmartScreen (exe не подписан
+сертификатом) — нажмите «Подробнее» → «Выполнить в любом случае».
+
+**Из исходников:**
+
 ```
 pip install -r requirements.txt
 ```
@@ -78,6 +87,13 @@ it as you type. Works both ways: EN → RU and RU → EN.
 - 🪶 **Lives in the tray** — no console window, optional Windows autostart
 
 ### Install & run
+
+**Easy way (no Python required):** download **`JeakmaneSwap.exe`** from
+[Releases](https://github.com/jeakmane/JeakmaneSwap/releases), put it in any
+folder and run it. Windows may show a SmartScreen warning (the exe is not
+code-signed) — click "More info" → "Run anyway".
+
+**From source:**
 
 ```
 pip install -r requirements.txt
