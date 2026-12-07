@@ -10,6 +10,8 @@ SETTINGS_FILE = os.path.join(app_dir(), 'settings.json')
 
 DEFAULTS = {
     'language': 'ru',
+    'sound_enabled': True,
+    'sound_file': '',  # путь к пользовательскому .wav; '' — стандартный бип
 }
 
 

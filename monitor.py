@@ -9,19 +9,18 @@ WinAPI ToUnicodeEx с раскладкой активного окна — ин�
 
 import ctypes
 import time
-import winsound
 
 import keyboard
 import pyperclip
 
 from layout import flip, SYMBOL_LETTERS
 from detector import suggest_correction, MODE_BOTH
+from sound import play_replace_sound
 
 # Разделители, завершающие слово
 SEPARATOR_KEYS = {'space', 'enter', 'tab'}
 MANUAL_HOTKEY = 'f8'
 
-SOUND_ON_REPLACE = True   # звуковой сигнал при автозамене
 BACKSPACE_DELAY = 0.008   # пауза между стираниями символов
 
 # Модификаторы, которые НЕ сбрасывают буфер слова
@@ -158,8 +157,7 @@ class TypingMonitor:
                 keyboard.send(separator)
             elif separator:
                 keyboard.write(separator)
-            if SOUND_ON_REPLACE:
-                winsound.Beep(1200, 60)
+            play_replace_sound()
         finally:
             self._suppress = False
 

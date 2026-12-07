@@ -6,6 +6,7 @@
 """
 
 import os
+import shutil
 import threading
 
 import pystray
@@ -13,6 +14,7 @@ from PIL import Image, ImageDraw
 
 import autostart
 import settings as app_settings
+import sound
 from detector import MODE_BOTH, MODE_EN_RU, MODE_RU_EN
 from i18n import LANGUAGES, tr
 from paths import resource
@@ -68,6 +70,43 @@ def run_tray(monitor):
     def is_language(language):
         return lambda item: lang() == language
 
+    def toggle_sound(icon, item):
+        settings['sound_enabled'] = not settings.get('sound_enabled', True)
+        app_settings.save(settings)
+
+    def is_sound_enabled(item):
+        return settings.get('sound_enabled', True)
+
+    def choose_sound(icon, item):
+        # диалог выбора файла — tkinter создаём и уничтожаем внутри колбэка
+        import tkinter as tk
+        from tkinter import filedialog
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes('-topmost', True)
+        path = filedialog.askopenfilename(
+            title=tr(lang(), 'sound_choose'),
+            filetypes=[('WAV', '*.wav')],
+        )
+        root.destroy()
+        if not path:
+            return
+        try:
+            dest = sound.custom_sound_path()
+            shutil.copyfile(path, dest)
+            settings['sound_file'] = dest
+            app_settings.save(settings)
+            sound.play_replace_sound()  # сразу слышим результат
+        except OSError:
+            pass
+
+    def reset_sound(icon, item):
+        settings['sound_file'] = ''
+        app_settings.save(settings)
+
+    def has_custom_sound(item):
+        return bool(settings.get('sound_file'))
+
     def quit_app(icon, item):
         icon.stop()
         os._exit(0)
@@ -83,6 +122,13 @@ def run_tray(monitor):
                                  checked=is_mode(MODE_EN_RU), radio=True),
                 pystray.MenuItem(tr(l, 'mode_ru_en'), set_mode(MODE_RU_EN),
                                  checked=is_mode(MODE_RU_EN), radio=True),
+            )),
+            pystray.MenuItem(tr(l, 'sound'), pystray.Menu(
+                pystray.MenuItem(tr(l, 'sound_enabled'), toggle_sound,
+                                 checked=is_sound_enabled),
+                pystray.MenuItem(tr(l, 'sound_choose'), choose_sound),
+                pystray.MenuItem(tr(l, 'sound_reset'), reset_sound,
+                                 enabled=has_custom_sound),
             )),
             pystray.MenuItem(tr(l, 'language'), pystray.Menu(
                 pystray.MenuItem('Русский', set_language('ru'),
