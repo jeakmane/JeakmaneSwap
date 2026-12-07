@@ -14,7 +14,7 @@ import winsound
 import keyboard
 import pyperclip
 
-from layout import flip
+from layout import flip, SYMBOL_LETTERS
 from detector import suggest_correction, MODE_BOTH
 
 # Разделители, завершающие слово
@@ -115,12 +115,14 @@ class TypingMonitor:
         if ch is None:
             ch = name
 
-        if ch.isalpha():
+        # символьные клавиши [ ] ; ' ` , . — это русские буквы (х ъ ж э ё б ю)
+        # при печати в неправильной раскладке, считаем их частью слова
+        if ch.isalpha() or ch in SYMBOL_LETTERS:
             self.buffer.append(ch)
             if self.last_word is not None:
                 self.post_chars += 1
         else:
-            # цифры и пунктуация завершают слово
+            # цифры и остальная пунктуация завершают слово
             self._commit_word(separator=ch)
 
     def _commit_word(self, separator=None):

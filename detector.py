@@ -19,13 +19,14 @@ import os
 from pymorphy3 import MorphAnalyzer
 from spellchecker import SpellChecker
 
-from layout import flip, is_latin, is_cyrillic, match_case
+from layout import (flip, flip_keep_punct, is_latin, is_cyrillic,
+                    match_case, PUNCT_KEYS)
 from paths import app_dir
 
 _en = SpellChecker(language='en')
 _morph = MorphAnalyzer()
 
-MIN_WORD_LEN = 3
+MIN_WORD_LEN = 2
 
 # Режимы работы
 MODE_BOTH = 'both'
@@ -60,13 +61,37 @@ def _known_en(word: str) -> bool:
     return _en.word_frequency.dictionary.get(word.lower(), 0) > 0
 
 
+# Порог частоты для «защиты» английского слова от замены.
+# Шум в словаре (опечатки, редкие аббревиатуры вроде yt/hf) имеет счётчик ~50,
+# настоящие слова — тысячи и выше
+EN_AMBIGUITY_THRESHOLD = 200
+
+
+def _known_en_strong(word: str) -> bool:
+    return _en.word_frequency.dictionary.get(word.lower(), 0) > EN_AMBIGUITY_THRESHOLD
+
+
 def _known_ru(word: str) -> bool:
     return _morph.word_is_known(word.lower())
 
 
+def _try_candidates(word, known, alphabet_ok):
+    """Пробует две конвертации: знаки ,. как буквы (б/ю) и как пунктуация.
+
+    known — функция проверки слова в целевом языке,
+    alphabet_ok — функция проверки алфавита целевого языка.
+    Возвращает лучший вариант или None.
+    """
+    for converted in (flip(word), flip_keep_punct(word)):
+        core = converted.strip(PUNCT_KEYS)
+        if core and alphabet_ok(core) and known(core):
+            return converted
+    return None
+
+
 def suggest_correction(word: str, mode: str = MODE_BOTH):
     """Возвращает исправленный вариант слова или None."""
-    if len(word) < MIN_WORD_LEN:
+    if len(word.strip(PUNCT_KEYS)) < MIN_WORD_LEN:
         return None
 
     _load_ignore()
@@ -74,23 +99,18 @@ def suggest_correction(word: str, mode: str = MODE_BOTH):
         return None
 
     if is_latin(word) and mode in (MODE_BOTH, MODE_EN_RU):
-        converted = flip(word)
-        if not is_cyrillic(converted):
+        # слово частотное в английском — неоднозначно, не трогаем
+        if _known_en_strong(word.strip(PUNCT_KEYS)):
             return None
-        if not _known_ru(converted):
-            return None
-        if _known_en(word):
-            return None  # слово существует и в английском — неоднозначно
-        return match_case(word, converted)
+        converted = _try_candidates(word, _known_ru, is_cyrillic)
+        if converted:
+            return match_case(word, converted)
 
-    if is_cyrillic(word) and mode in (MODE_BOTH, MODE_RU_EN):
-        converted = flip(word)
-        if not is_latin(converted):
+    elif is_cyrillic(word) and mode in (MODE_BOTH, MODE_RU_EN):
+        if _known_ru(word.strip(PUNCT_KEYS)):
             return None
-        if not _known_en(converted):
-            return None
-        if _known_ru(word):
-            return None  # слово существует и в русском — неоднозначно
-        return match_case(word, converted)
+        converted = _try_candidates(word, _known_en, is_latin)
+        if converted:
+            return match_case(word, converted)
 
     return None

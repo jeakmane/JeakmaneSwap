@@ -26,18 +26,36 @@ cases = [
     ('vfibys', 'машины'),     # мн. число
     ('cltkfkf', 'сделала'),   # прошедшее время
     ('rhfcbdjuj', 'красивого'),  # падеж
-    ('gjqltkfv', 'поедем?'),  # проверим ниже отдельно
+    # примеры пользователя: б/ю на клавишах , .
+    ('yt', 'не'),             # короткое слово (2 буквы)
+    ('hf,jnftn', 'работает'),
+    ('hf,jnf', 'работа'),
+    ('gjl]tpl', 'подъезд'),   # ъ на клавише ]
+    (';tkeljr', 'желудок'),   # ж на клавише ;
+    # пунктуация как пунктуация
+    ('ghbdtn,', 'привет,'),   # запятая — это запятая
+    ('руддщю', 'hello.'),     # ю — это точка
 ]
+
+# короткие английские слова НЕ должны конвертироваться (ложные срабатывания)
+EN_TWO_LETTER = ['as', 'is', 'it', 'of', 'on', 'to', 'do', 'go', 'no',
+                 'he', 'we', 'me', 'my', 'by', 'up', 'us', 'an', 'at',
+                 'be', 'in', 'or', 'so', 'am', 'if', 'ox', 'hi']
 ok = True
 for word, expected in cases:
     result = suggest_correction(word)
-    if expected == 'поедем?':   # просто смотрим, что выдаст
-        print(f'info {word!r:14} -> {result!r}')
-        continue
     mark = 'OK ' if result == expected else 'FAIL'
     if result != expected:
         ok = False
     print(f'{mark} {word!r:14} -> {result!r} (ожидали {expected!r})')
+
+print('\n--- короткие английские слова (все должны быть None) ---')
+for w in EN_TWO_LETTER:
+    result = suggest_correction(w)
+    mark = 'OK ' if result is None else 'FAIL'
+    if result is not None:
+        ok = False
+    print(f'{mark} {w!r:6} -> {result!r}')
 
 print('\n--- режимы ---')
 en_word = 'ghbdtn'
