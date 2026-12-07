@@ -23,8 +23,8 @@
 - ↩️ **Откат по F8** — вернуть ошибочную замену или конвертировать слово вручную
 - 📝 **Список исключений** — свои слова в `ignore_words.txt` (подхватывается на лету)
 - 🪶 **Живёт в трее** — без окна консоли, с автозапуском Windows
-- 🔊 **Настраиваемый звук** — сигнал при замене можно выключить
-  или заменить своим .wav
+- 🔊 **Настраиваемый звук** — сигнал при замене можно выключить,
+  выбрать один из встроенных или загрузить свой .wav
 
 ### Установка
 
@@ -53,7 +53,7 @@ pip install -r requirements.txt
 |---|---|
 | Приостановить | Временно выключить автозамену |
 | Режим | Обе стороны / только EN→RU / только RU→EN |
-| Звук при замене | Вкл/выкл сигнал, свой .wav, сброс на стандартный |
+| Звук при замене | Вкл/выкл, встроенные звуки, свой .wav |
 | Язык / Language | Язык интерфейса меню — Русский / English |
 | Запускать с Windows | Автозапуск при входе в систему |
 | Выход | Закрыть программу |
@@ -88,8 +88,8 @@ it as you type. Works both ways: EN → RU and RU → EN.
 - ↩️ **F8 to undo** — revert a wrong replacement or convert manually
 - 📝 **Exclusion list** — your own words in `ignore_words.txt` (hot-reloaded)
 - 🪶 **Lives in the tray** — no console window, optional Windows autostart
-- 🔊 **Customizable sound** — the replacement beep can be disabled
-  or replaced with your own .wav
+- 🔊 **Customizable sound** — the replacement beep can be disabled,
+  swapped for a built-in sound or your own .wav
 
 ### Install & run
 
