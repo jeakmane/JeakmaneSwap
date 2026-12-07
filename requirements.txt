@@ -3,3 +3,4 @@ pyperclip
 pystray
 pillow
 pyspellchecker
+pymorphy3

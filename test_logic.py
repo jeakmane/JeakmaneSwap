@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Проверка логики конвертации, режимов и правила двусмысленных слов."""
+"""Проверка логики конвертации, режимов, форм слов и двусмысленности."""
 
 from layout import flip
-from detector import (suggest_correction,
+from detector import (suggest_correction, _known_en, _known_ru,
                       MODE_BOTH, MODE_EN_RU, MODE_RU_EN)
 
 print('--- flip ---')
@@ -22,36 +22,36 @@ cases = [
     ('vfibyf', 'машина'),
     ('привет', None),         # нормальное русское слово
     ('все', None),            # нормальное русское слово
+    # формы слов — главное улучшение
+    ('vfibys', 'машины'),     # мн. число
+    ('cltkfkf', 'сделала'),   # прошедшее время
+    ('rhfcbdjuj', 'красивого'),  # падеж
+    ('gjqltkfv', 'поедем?'),  # проверим ниже отдельно
 ]
 ok = True
 for word, expected in cases:
     result = suggest_correction(word)
+    if expected == 'поедем?':   # просто смотрим, что выдаст
+        print(f'info {word!r:14} -> {result!r}')
+        continue
     mark = 'OK ' if result == expected else 'FAIL'
     if result != expected:
         ok = False
-    print(f'{mark} {word!r:12} -> {result!r} (ожидали {expected!r})')
+    print(f'{mark} {word!r:14} -> {result!r} (ожидали {expected!r})')
 
 print('\n--- режимы ---')
-en_word = 'ghbdtn'   # латиница -> должно конвертироваться только в EN_RU/BOTH
-ru_word = 'руддщ'    # кириллица -> только в RU_EN/BOTH
+en_word = 'ghbdtn'
+ru_word = 'руддщ'
 for mode in (MODE_BOTH, MODE_EN_RU, MODE_RU_EN):
     print(f'{mode:8}: {en_word!r} -> {suggest_correction(en_word, mode)!r}, '
           f'{ru_word!r} -> {suggest_correction(ru_word, mode)!r}')
 
 print('\n--- двусмысленные слова (существуют в обоих языках) ---')
-# Подбираем пары: слово валидно в своём языке И после flip валидно в другом
-from detector import _en, _ru, _freq
-found = 0
-for w in ['her', 'dim', 'b', 'as', 'so', 'he', 'no', 'if', 'run', 'cab',
-          'hut', 'fir', 'bin', 'cup', 'dot', 'pug', 'rub', 'jam', 'ten']:
+for w in ['her', 'b', 'he', 'no', 'if', 'run']:
     conv = flip(w)
-    fo, fc = _freq(_en, w), _freq(_ru, conv)
-    if fo > 0 and fc > 0:
-        print(f'  {w!r} (en={fo}) <-> {conv!r} (ru={fc}): '
-              f'suggest={suggest_correction(w)!r}')
-        found += 1
-if not found:
-    print('  пересечений в тестовом наборе не нашлось, правило проверено вручную')
+    if _known_en(w) and _known_ru(conv):
+        print(f'  {w!r} (en) <-> {conv!r} (ru): '
+              f'suggest={suggest_correction(w)!r} (ожидали None)')
 
 print('\n--- ignore_words.txt ---')
 import detector

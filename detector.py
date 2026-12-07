@@ -1,25 +1,29 @@
 # -*- coding: utf-8 -*-
 """Определение того, что слово набрано в неправильной раскладке.
 
-Используются частотные словари pyspellchecker (английский и русский).
+Русский язык — через морфологический анализатор pymorphy3: понимает
+все формы слов (падежи, числа, времена), а не только словарные формы.
+Английский — через частотный словарь pyspellchecker.
+
 Логика: если набранное слово — бессмыслица в своём языке,
-а после конвертации раскладки становится словом другого языка —
+а после конвертации раскладки становится осмысленным словом другого —
 предлагаем замену.
 
-Если слово существует в ОБОИХ языках (например, «все»/«dct»-подобные
-совпадения), замену НЕ делаем: нельзя угадать, что имел в виду пользователь.
+Если слово существует в ОБОИХ языках, замену НЕ делаем:
+нельзя угадать, что имел в виду пользователь.
 Слова из ignore_words.txt никогда не конвертируются.
 """
 
 import os
 
+from pymorphy3 import MorphAnalyzer
 from spellchecker import SpellChecker
 
 from layout import flip, is_latin, is_cyrillic, match_case
 from paths import app_dir
 
 _en = SpellChecker(language='en')
-_ru = SpellChecker(language='ru')
+_morph = MorphAnalyzer()
 
 MIN_WORD_LEN = 3
 
@@ -52,9 +56,12 @@ def _load_ignore():
     _ignore_words = words
 
 
-def _freq(spell: SpellChecker, word: str) -> float:
-    # Сырые счётчики частот из словаря
-    return spell.word_frequency.dictionary.get(word.lower(), 0)
+def _known_en(word: str) -> bool:
+    return _en.word_frequency.dictionary.get(word.lower(), 0) > 0
+
+
+def _known_ru(word: str) -> bool:
+    return _morph.word_is_known(word.lower())
 
 
 def suggest_correction(word: str, mode: str = MODE_BOTH):
@@ -70,11 +77,9 @@ def suggest_correction(word: str, mode: str = MODE_BOTH):
         converted = flip(word)
         if not is_cyrillic(converted):
             return None
-        f_orig = _freq(_en, word)
-        f_conv = _freq(_ru, converted)
-        if f_conv <= 0:
+        if not _known_ru(converted):
             return None
-        if f_orig > 0:
+        if _known_en(word):
             return None  # слово существует и в английском — неоднозначно
         return match_case(word, converted)
 
@@ -82,11 +87,9 @@ def suggest_correction(word: str, mode: str = MODE_BOTH):
         converted = flip(word)
         if not is_latin(converted):
             return None
-        f_orig = _freq(_ru, word)
-        f_conv = _freq(_en, converted)
-        if f_conv <= 0:
+        if not _known_en(converted):
             return None
-        if f_orig > 0:
+        if _known_ru(word):
             return None  # слово существует и в русском — неоднозначно
         return match_case(word, converted)
 
